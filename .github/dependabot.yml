@@ -1,0 +1,17 @@
+# Weekly pull requests to keep npm packages and GitHub Actions up to date.
+# Each one runs through CI before it can be merged.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      # One PR for all minor and patch updates, separate PRs for major ones
+      minor-and-patch:
+        update-types: [minor, patch]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly

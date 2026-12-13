@@ -58,7 +58,7 @@ describe('useDepartures', () => {
     const { result } = renderHook(() => useDepartures('stop', 'key', REFRESH_MS))
     await flush()
 
-    expect(fetchMock).toHaveBeenCalledWith('stop', 'key')
+    expect(fetchMock).toHaveBeenCalledWith('stop', 'key', expect.any(AbortSignal))
     expect(result.current.departures).toEqual([makeDeparture()])
     expect(result.current.error).toBeNull()
     expect(result.current.loading).toBe(false)
@@ -143,6 +143,45 @@ describe('useDepartures', () => {
     await flush()
 
     expect(result.current.departures).toBeNull()
+    expect(result.current.error).toBeNull()
+  })
+
+  it('ignores a late answer for the previous key and loads the new one at once', async () => {
+    let answerOldKey: (departures: ReturnType<typeof makeDeparture>[]) => void = () => {}
+    fetchMock.mockReturnValueOnce(new Promise((resolve) => (answerOldKey = resolve)))
+    fetchMock.mockResolvedValueOnce([makeDeparture({ destination: 'New key' })])
+
+    const { result, rerender } = renderHook(
+      ({ apiKey }) => useDepartures('stop', apiKey, REFRESH_MS),
+      { initialProps: { apiKey: 'old-key' } },
+    )
+    await flush()
+    const oldSignal = fetchMock.mock.calls[0][2]
+
+    rerender({ apiKey: 'new-key' })
+    await flush()
+    expect(oldSignal?.aborted).toBe(true)
+    expect(fetchMock).toHaveBeenLastCalledWith('stop', 'new-key', expect.any(AbortSignal))
+
+    await act(async () => answerOldKey([makeDeparture({ destination: 'Old key' })]))
+    expect(result.current.departures?.[0].destination).toBe('New key')
+    expect(result.current.loading).toBe(false)
+  })
+
+  it('ignores an error from a cancelled request', async () => {
+    let failOldKey: (error: Error) => void = () => {}
+    fetchMock.mockReturnValueOnce(new Promise((_, reject) => (failOldKey = reject)))
+    fetchMock.mockResolvedValueOnce([makeDeparture()])
+
+    const { result, rerender } = renderHook(
+      ({ apiKey }) => useDepartures('stop', apiKey, REFRESH_MS),
+      { initialProps: { apiKey: 'old-key' } },
+    )
+    await flush()
+    rerender({ apiKey: 'new-key' })
+    await flush()
+
+    await act(async () => failOldKey(new ApiError('unauthorized', 401)))
     expect(result.current.error).toBeNull()
   })
 

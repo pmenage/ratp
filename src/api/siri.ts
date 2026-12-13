@@ -1,5 +1,32 @@
-// Helpers to read SIRI-Lite JSON, where fields are either a string,
-// {value} or [{value}].
+// Types and helpers to read SIRI-Lite JSON, where text fields are either
+// a string, {value} or [{value}]. Only the fields the app uses are typed;
+// everything is optional because the API omits fields freely.
+
+export type SiriMonitoredCall = {
+  ExpectedDepartureTime?: string
+  ExpectedArrivalTime?: string
+  AimedDepartureTime?: string
+  AimedArrivalTime?: string
+  DestinationDisplay?: unknown
+  VehicleAtStop?: boolean
+}
+
+export type SiriStopVisit = {
+  MonitoredVehicleJourney?: {
+    LineRef?: unknown
+    DestinationName?: unknown
+    DirectionName?: unknown
+    MonitoredCall?: SiriMonitoredCall
+  }
+}
+
+export type SiriStopMonitoringResponse = {
+  Siri?: {
+    ServiceDelivery?: {
+      StopMonitoringDelivery?: { MonitoredStopVisit?: SiriStopVisit[] }[]
+    }
+  }
+}
 
 export function readText(x: unknown): string {
   if (x == null) {

@@ -101,6 +101,19 @@ describe('fetchDepartures', () => {
     expect(error.status).toBe(status)
   })
 
+  it('lets the caller cancel the request, without reporting a network error', async () => {
+    const controller = new AbortController()
+    fetchMock.mockImplementation((_url, init) => {
+      controller.abort()
+      return Promise.reject(init.signal.reason)
+    })
+
+    const error = await fetchDepartures('462927', 'key', controller.signal).catch((e) => e)
+
+    expect(error).not.toBeInstanceOf(ApiError)
+    expect(error.name).toBe('AbortError')
+  })
+
   it('throws a network ApiError when fetch fails', async () => {
     fetchMock.mockRejectedValue(new TypeError('Failed to fetch'))
 
