@@ -1,6 +1,7 @@
 // Line names and colors from the IDFM open data line reference (no key needed).
 
 import type { LineInfo } from '../types'
+import { withTimeout } from './signals'
 
 const LINES_URL =
   'https://data.iledefrance-mobilites.fr/api/explore/v2.1/catalog/datasets/referentiel-des-lignes/records'
@@ -35,7 +36,7 @@ export async function fetchLines(ids: string[]): Promise<Record<string, LineInfo
   const select = 'id_line,shortname_line,colourweb_hexa,textcolourweb_hexa'
   const url = `${LINES_URL}?select=${select}&limit=100&where=${encodeURIComponent(where)}`
 
-  const res = await fetch(url, { signal: AbortSignal.timeout(TIMEOUT_MS) })
+  const res = await fetch(url, { signal: withTimeout(undefined, TIMEOUT_MS) })
   if (!res.ok) {
     return {}
   }

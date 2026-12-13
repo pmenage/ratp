@@ -3,6 +3,7 @@
 
 import type { Departure } from '../types'
 import { ApiError } from './ApiError'
+import { withTimeout } from './signals'
 import {
   readDate,
   readLineCode,
@@ -43,11 +44,10 @@ function toDeparture(visit: SiriStopVisit): Departure | undefined {
 }
 
 async function request(url: string, apiKey: string, signal?: AbortSignal): Promise<Response> {
-  const timeout = AbortSignal.timeout(TIMEOUT_MS)
   try {
     return await fetch(url, {
       headers: { apikey: apiKey, Accept: 'application/json' },
-      signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
+      signal: withTimeout(signal, TIMEOUT_MS),
     })
   } catch (error) {
     // Cancelled by the caller: not a network problem, let the caller ignore it
