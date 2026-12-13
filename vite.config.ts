@@ -1,3 +1,4 @@
+/// <reference types="vitest/config" />
 import { defineConfig, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 
@@ -36,4 +37,17 @@ function contentSecurityPolicy(): Plugin {
 export default defineConfig({
   plugins: [react(), contentSecurityPolicy()],
   base: './',
+  test: {
+    environment: 'jsdom',
+    include: ['src/**/__tests__/*.test.{ts,tsx}'],
+    setupFiles: ['src/test-utils/setup.ts'],
+    // Fixed time zone so formatted times are the same on every machine and in CI
+    env: { TZ: 'Europe/Paris' },
+    coverage: {
+      include: ['src/**/*.{ts,tsx}'],
+      exclude: ['src/**/__tests__/**', 'src/test-utils/**', 'src/types.ts'],
+    },
+    restoreMocks: true,
+    unstubGlobals: true,
+  },
 })

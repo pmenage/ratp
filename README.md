@@ -49,6 +49,28 @@ npm install
 npm run dev
 ```
 
+## Tests
+
+Unit tests use [Vitest](https://vitest.dev/) and [Testing Library](https://testing-library.com/), with jsdom as the browser environment. Each source file has its test in a `__tests__` folder next to it, with the same name plus `.test`:
+
+```
+src/lib/departures.ts        → src/lib/__tests__/departures.test.ts
+src/components/KeyForm.tsx   → src/components/__tests__/KeyForm.test.tsx
+src/config.ts                → src/__tests__/config.test.ts
+```
+
+`__tests__` folders only contain tests (`types.ts` has none: it has no runtime code). Shared test data and setup live in `src/test-utils/`. Tests run in the `Europe/Paris` time zone so formatted times are stable.
+
+```bash
+npm test               # run once
+npm run test:watch     # re-run on change
+npm run test:coverage  # with a coverage report
+```
+
+## Continuous integration
+
+[`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs the tests and the build on every pull request. The deployment workflow also runs the tests, so a failing test never gets published.
+
 ## Deployment
 
 The [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml) workflow publishes the site on every push to `main`. One-time setup: in the GitHub repository, *Settings → Pages → Source: GitHub Actions*.
