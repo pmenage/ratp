@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
-import { BoardFooter } from '../../components/BoardFooter'
+import { BoardFooter } from '../BoardFooter'
 
 function renderFooter(overrides: Partial<Parameters<typeof BoardFooter>[0]> = {}) {
   const props = {

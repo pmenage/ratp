@@ -5,8 +5,8 @@ import {
   lineIdsToLoad,
   matchesSettings,
   selectUpcoming,
-} from '../../lib/departures'
-import { NOW, inMinutes, makeDeparture, makeSettings } from '../fixtures'
+} from '../departures'
+import { NOW, inMinutes, makeDeparture, makeSettings } from '../../test-utils/fixtures'
 
 describe('matchesSettings', () => {
   it('accepts a departure on a filtered line towards the direction', () => {

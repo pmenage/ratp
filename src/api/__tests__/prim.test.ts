@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { ApiError } from '../../api/ApiError'
-import { fetchDepartures } from '../../api/prim'
-import { inMinutes, jsonResponse, makeSiriResponse, makeVisit } from '../fixtures'
+import { ApiError } from '../ApiError'
+import { fetchDepartures } from '../prim'
+import { inMinutes, jsonResponse, makeSiriResponse, makeVisit } from '../../test-utils/fixtures'
 
 const fetchMock = vi.fn()
 

@@ -1,7 +1,7 @@
 import { act, renderHook } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
-import { useNow } from '../../hooks/useNow'
-import { NOW } from '../fixtures'
+import { useNow } from '../useNow'
+import { NOW } from '../../test-utils/fixtures'
 
 describe('useNow', () => {
   it('returns the current time and updates it at each interval', () => {

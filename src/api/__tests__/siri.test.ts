@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { readDate, readLineCode, readText, toMonitoringRef } from '../../api/siri'
+import { readDate, readLineCode, readText, toMonitoringRef } from '../siri'
 
 describe('readText', () => {
   it('reads a plain string', () => {

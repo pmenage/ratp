@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
-import { DepartureList } from '../../components/DepartureList'
-import { LINE_179, LINE_6140, NOW, inMinutes, makeDeparture } from '../fixtures'
+import { DepartureList } from '../DepartureList'
+import { LINE_179, LINE_6140, NOW, inMinutes, makeDeparture } from '../../test-utils/fixtures'
 
 describe('DepartureList', () => {
   it('renders one row per departure, in order', () => {

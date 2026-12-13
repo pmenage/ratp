@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
-import { DepartureBoard } from '../../components/DepartureBoard'
-import { LINE_6140, NOW, makeDeparture, makeSettings } from '../fixtures'
+import { DepartureBoard } from '../DepartureBoard'
+import { LINE_6140, NOW, makeDeparture, makeSettings } from '../../test-utils/fixtures'
 
 function renderBoard(overrides: Partial<Parameters<typeof DepartureBoard>[0]> = {}) {
   render(

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { normalize } from '../../lib/normalize'
+import { normalize } from '../normalize'
 
 describe('normalize', () => {
   it('removes accents and lowercases', () => {

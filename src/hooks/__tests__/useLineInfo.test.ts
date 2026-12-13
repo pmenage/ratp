@@ -1,8 +1,8 @@
 import { act, renderHook } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { fetchLines } from '../../api/lines'
-import { useLineInfo } from '../../hooks/useLineInfo'
-import { LINE_179, LINE_6140 } from '../fixtures'
+import { useLineInfo } from '../useLineInfo'
+import { LINE_179, LINE_6140 } from '../../test-utils/fixtures'
 
 vi.mock('../../api/lines', () => ({ fetchLines: vi.fn() }))
 

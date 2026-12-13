@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { fetchLines } from '../../api/lines'
-import { jsonResponse } from '../fixtures'
+import { fetchLines } from '../lines'
+import { jsonResponse } from '../../test-utils/fixtures'
 
 const fetchMock = vi.fn()
 

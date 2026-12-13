@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { DEFAULT_STOP } from '../../config'
-import { readStopSettings } from '../../lib/settings'
+import { readStopSettings } from '../settings'
 
 describe('readStopSettings', () => {
   it('uses the default stop without parameters', () => {

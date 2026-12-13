@@ -2,8 +2,8 @@ import { act, renderHook } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ApiError } from '../../api/ApiError'
 import { fetchDepartures } from '../../api/prim'
-import { useDepartures } from '../../hooks/useDepartures'
-import { makeDeparture } from '../fixtures'
+import { useDepartures } from '../useDepartures'
+import { makeDeparture } from '../../test-utils/fixtures'
 
 vi.mock('../../api/prim', () => ({ fetchDepartures: vi.fn() }))
 

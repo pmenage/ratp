@@ -1,6 +1,6 @@
 import { act, renderHook } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
-import { useApiKey } from '../../hooks/useApiKey'
+import { useApiKey } from '../useApiKey'
 
 describe('useApiKey', () => {
   it('starts empty when nothing is stored', () => {

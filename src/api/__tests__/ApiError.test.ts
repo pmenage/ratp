@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { ApiError } from '../../api/ApiError'
+import { ApiError } from '../ApiError'
 
 describe('ApiError', () => {
   it('keeps the kind and status', () => {

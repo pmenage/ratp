@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
-import { EtaLabel } from '../../components/EtaLabel'
+import { EtaLabel } from '../EtaLabel'
 import type { Eta } from '../../types'
 
 // 08:30 in Europe/Paris, the test time zone

@@ -1,8 +1,8 @@
 import { render, screen } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { App } from '../../components/App'
+import { App } from '../App'
 import { useDepartureBoard } from '../../hooks/useDepartureBoard'
-import { NOW, makeSettings } from '../fixtures'
+import { NOW, makeSettings } from '../../test-utils/fixtures'
 
 vi.mock('../../hooks/useDepartureBoard', () => ({ useDepartureBoard: vi.fn() }))
 

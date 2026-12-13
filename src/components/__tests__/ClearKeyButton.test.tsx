@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
-import { ClearKeyButton } from '../../components/ClearKeyButton'
+import { ClearKeyButton } from '../ClearKeyButton'
 
 describe('ClearKeyButton', () => {
   it('asks for confirmation before clearing', async () => {

@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
-import { LineBadge } from '../../components/LineBadge'
-import { LINE_6140 } from '../fixtures'
+import { LineBadge } from '../LineBadge'
+import { LINE_6140 } from '../../test-utils/fixtures'
 
 describe('LineBadge', () => {
   it('shows the line name in its colors', () => {

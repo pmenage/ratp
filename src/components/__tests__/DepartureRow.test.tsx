@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
-import { DepartureRow } from '../../components/DepartureRow'
-import { LINE_6140, NOW, inMinutes, makeDeparture } from '../fixtures'
+import { DepartureRow } from '../DepartureRow'
+import { LINE_6140, NOW, inMinutes, makeDeparture } from '../../test-utils/fixtures'
 
 function renderRow(departure = makeDeparture()) {
   return render(

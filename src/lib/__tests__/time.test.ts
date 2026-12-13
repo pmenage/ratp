@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formatClock, formatClockWithSeconds } from '../../lib/time'
+import { formatClock, formatClockWithSeconds } from '../time'
 
 // Tests run in the Europe/Paris time zone (see vite.config.ts).
 const date = new Date('2026-12-14T07:05:42Z')

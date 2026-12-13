@@ -39,13 +39,13 @@ export default defineConfig({
   base: './',
   test: {
     environment: 'jsdom',
-    include: ['src/__tests__/**/*.test.{ts,tsx}'],
-    setupFiles: ['src/__tests__/setup.ts'],
+    include: ['src/**/__tests__/*.test.{ts,tsx}'],
+    setupFiles: ['src/test-utils/setup.ts'],
     // Fixed time zone so formatted times are the same on every machine and in CI
     env: { TZ: 'Europe/Paris' },
     coverage: {
       include: ['src/**/*.{ts,tsx}'],
-      exclude: ['src/__tests__/**', 'src/types.ts'],
+      exclude: ['src/**/__tests__/**', 'src/test-utils/**', 'src/types.ts'],
     },
     restoreMocks: true,
     unstubGlobals: true,

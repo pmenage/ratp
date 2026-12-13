@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
-import { KeyForm } from '../../components/KeyForm'
+import { KeyForm } from '../KeyForm'
 
 describe('KeyForm', () => {
   it('masks the key field and links to the PRIM token page', () => {

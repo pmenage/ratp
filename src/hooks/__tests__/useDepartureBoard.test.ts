@@ -3,8 +3,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { fetchLines } from '../../api/lines'
 import { fetchDepartures } from '../../api/prim'
 import { DEFAULT_STOP } from '../../config'
-import { useDepartureBoard } from '../../hooks/useDepartureBoard'
-import { LINE_179, LINE_6140, NOW, inMinutes, makeDeparture } from '../fixtures'
+import { useDepartureBoard } from '../useDepartureBoard'
+import { LINE_179, LINE_6140, NOW, inMinutes, makeDeparture } from '../../test-utils/fixtures'
 
 vi.mock('../../api/prim', () => ({ fetchDepartures: vi.fn() }))
 vi.mock('../../api/lines', () => ({ fetchLines: vi.fn() }))

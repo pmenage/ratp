@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
-import { StopHeader } from '../../components/StopHeader'
-import { LINE_6140, makeSettings } from '../fixtures'
+import { StopHeader } from '../StopHeader'
+import { LINE_6140, makeSettings } from '../../test-utils/fixtures'
 
 describe('StopHeader', () => {
   it('shows the stop name, the line names and the direction', () => {
