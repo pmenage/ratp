@@ -151,12 +151,37 @@ button:disabled {
   opacity: 0.6;
 }
 
-button.secondary {
+footer > button.secondary,
+.confirm {
   margin-top: 16px;
+}
+
+button.secondary {
   background: transparent;
   border: 1px solid var(--muted);
   color: var(--text);
   font-weight: 500;
+}
+
+button.danger {
+  background: var(--error);
+  color: var(--bg);
+}
+
+.confirm {
+  background: var(--card);
+  border-radius: 14px;
+  padding: 14px;
+}
+
+.confirm p {
+  margin: 0 0 12px;
+}
+
+.confirm-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
 }
 
 form {
