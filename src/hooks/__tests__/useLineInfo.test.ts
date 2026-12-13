@@ -2,7 +2,7 @@ import { act, renderHook } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { fetchLines } from '../../api/lines'
 import { useLineInfo } from '../useLineInfo'
-import { LINE_179, LINE_6140 } from '../../test-utils/fixtures'
+import { LINE_6142, LINE_6140 } from '../../test-utils/fixtures'
 
 vi.mock('../../api/lines', () => ({ fetchLines: vi.fn() }))
 
@@ -15,7 +15,7 @@ async function flush() {
 beforeEach(() => {
   fetchMock.mockReset()
   fetchMock.mockImplementation(async (ids) => {
-    const known: Record<string, typeof LINE_6140> = { C00048: LINE_6140, C01200: LINE_179 }
+    const known: Record<string, typeof LINE_6140> = { C00048: LINE_6140, C00049: LINE_6142 }
     return Object.fromEntries(ids.filter((id) => known[id]).map((id) => [id, known[id]]))
   })
 })
@@ -46,10 +46,10 @@ describe('useLineInfo', () => {
     await flush()
     expect(fetchMock).toHaveBeenCalledTimes(1)
 
-    rerender({ ids: ['C00048', 'C01200'] })
+    rerender({ ids: ['C00048', 'C00049'] })
     await flush()
-    expect(fetchMock).toHaveBeenLastCalledWith(['C01200'])
-    expect(result.current).toEqual({ C00048: LINE_6140, C01200: LINE_179 })
+    expect(fetchMock).toHaveBeenLastCalledWith(['C00049'])
+    expect(result.current).toEqual({ C00048: LINE_6140, C00049: LINE_6142 })
   })
 
   it('ignores errors', async () => {

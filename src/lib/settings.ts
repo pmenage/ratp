@@ -1,7 +1,7 @@
 import { DEFAULT_STOP } from '../config'
 import type { StopSettings } from '../types'
 
-/** "C00048, C01200" -> ["C00048", "C01200"] */
+/** "C00048, C00049" -> ["C00048", "C00049"] */
 function parseLines(value: string): string[] {
   return value
     .split(',')
