@@ -10,6 +10,7 @@ const LINES_URL =
 export type Passage = {
   lineId: string // ex. "C01200"
   destination: string
+  direction: string
   time: Date // heure estimée de passage
   aimed?: Date // heure théorique
   atStop: boolean
@@ -51,6 +52,11 @@ function date(x: unknown): Date | undefined {
   return isNaN(d.getTime()) ? undefined : d
 }
 
+/** Minuscules sans accents, pour comparer des noms d'arrêts. */
+export function normalize(s: string): string {
+  return s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+}
+
 /** "STIF:Line::C01200:" -> "C01200" */
 function lineCode(ref: string): string {
   const m = ref.match(/C\d{5}/)
@@ -86,6 +92,7 @@ export async function fetchPassages(stop: string, apiKey: string): Promise<Passa
       lineId: lineCode(text(j.LineRef)),
       destination:
         text(call.DestinationDisplay) || text(j.DestinationName) || text(j.DirectionName) || '—',
+      direction: text(j.DirectionName),
       time,
       aimed: date(call.AimedDepartureTime) ?? date(call.AimedArrivalTime),
       atStop: call.VehicleAtStop === true,

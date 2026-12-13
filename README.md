@@ -2,7 +2,7 @@
 
 Petit site 100 % front (React + Vite) qui affiche les **3 prochains passages en temps réel** à un arrêt de bus, pensé pour le téléphone.
 
-Arrêt par défaut : **Vélizy 2** (lignes 179, 390, 6142) — identifiant `23178`.
+Configuré pour le **bus 6140 à Vélizy 2, direction Pont de Sèvres** (zone d'arrêt `462927`, ligne `C00048`).
 
 ## Comment ça marche
 
@@ -18,8 +18,10 @@ Clé gratuite à créer sur PRIM : *Mon compte → Mon jeton API*.
 
 ## Changer d'arrêt
 
-- Soit modifier `DEFAULT_STOP` dans [`src/config.ts`](src/config.ts),
-- soit ouvrir le site avec des paramètres : `?stop=2159&name=Mairie%20de%20Vélizy`.
+- Soit modifier `DEFAULT_STOP` dans [`src/config.ts`](src/config.ts) (arrêt, ligne, direction),
+- soit ouvrir le site avec des paramètres : `?stop=2159&name=Mairie%20de%20Vélizy&line=C00051&dir=Clamart` (`line` et `dir` sont facultatifs).
+
+L'identifiant de ligne est la colonne `id_line` du [référentiel des lignes](https://data.iledefrance-mobilites.fr/explore/dataset/referentiel-des-lignes/). La direction est cherchée dans la destination affichée, sans tenir compte des accents ni des majuscules.
 
 L'identifiant est la colonne `arrid` du jeu de données [Arrêts](https://data.iledefrance-mobilites.fr/explore/dataset/arrets/) (filtrer sur `arrtown = Vélizy-Villacoublay`). Attention, un même nom d'arrêt a souvent un identifiant par sens/quai. On peut aussi passer un identifiant SIRI complet, par ex. `?stop=STIF:StopArea:SP:XXXXX:`.
 

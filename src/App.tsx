@@ -1,12 +1,25 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { ApiError, fetchLines, fetchPassages, type LineInfo, type Passage } from './api'
+import { ApiError, fetchLines, fetchPassages, normalize, type LineInfo, type Passage } from './api'
 import { DEFAULT_STOP, NB_PASSAGES, REFRESH_MS } from './config'
 
 const KEY_STORAGE = 'prim-api-key'
 
 const params = new URLSearchParams(window.location.search)
 const STOP_ID = params.get('stop') ?? DEFAULT_STOP.id
-const STOP_NAME = params.get('name') ?? (params.get('stop') ? `Arrêt ${STOP_ID}` : DEFAULT_STOP.name)
+const custom = params.has('stop')
+const STOP_NAME = params.get('name') ?? (custom ? `Arrêt ${STOP_ID}` : DEFAULT_STOP.name)
+const LINE = params.get('line') ?? (custom ? '' : DEFAULT_STOP.line)
+const DIRECTION = params.get('dir') ?? (custom ? '' : DEFAULT_STOP.direction)
+
+/** Garde la ligne et la direction voulues (si configurées). */
+function matches(p: Passage): boolean {
+  if (LINE && p.lineId !== LINE) return false
+  if (DIRECTION) {
+    const dir = normalize(DIRECTION)
+    if (!normalize(p.destination).includes(dir) && !normalize(p.direction).includes(dir)) return false
+  }
+  return true
+}
 
 const hhmm = (d: Date) => d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })
 
@@ -72,13 +85,13 @@ export default function App() {
   }, [])
 
   const next = useMemo(
-    () => (passages ?? []).filter((p) => p.time.getTime() > now - 30_000).slice(0, NB_PASSAGES),
+    () => (passages ?? []).filter((p) => matches(p) && p.time.getTime() > now - 30_000).slice(0, NB_PASSAGES),
     [passages, now],
   )
 
   // Noms et couleurs des lignes (chargés une fois par ligne)
   useEffect(() => {
-    const missing = [...new Set((passages ?? []).map((p) => p.lineId))].filter((id) => !lines[id])
+    const missing = [...new Set([...(LINE ? [LINE] : []), ...(passages ?? []).map((p) => p.lineId)])].filter((id) => !lines[id])
     if (missing.length === 0) return
     fetchLines(missing)
       .then((info) => setLines((prev) => ({ ...prev, ...info })))
@@ -92,6 +105,13 @@ export default function App() {
       <header>
         <p className="label">Prochains passages</p>
         <h1>{STOP_NAME}</h1>
+        {(LINE || DIRECTION) && (
+          <p className="muted subtitle">
+            {LINE && `Bus ${lines[LINE]?.name ?? LINE}`}
+            {LINE && DIRECTION && ' · '}
+            {DIRECTION && `vers ${DIRECTION}`}
+          </p>
+        )}
       </header>
 
       {error && <p className="error">{error}</p>}

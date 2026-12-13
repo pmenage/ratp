@@ -1,9 +1,17 @@
-// Arrêt affiché. Pour en changer, remplacer STOP_ID par l'identifiant
-// trouvé dans le jeu de données « arrets » d'IDFM (colonne arrid),
-// ou ouvrir l'appli avec ?stop=<arrid> dans l'URL.
+// Arrêt affiché, modifiable ici ou via l'URL :
+//   ?stop=<id>&name=<nom>&line=<id ligne>&dir=<direction>
+//
+// - stop : identifiant d'arrêt (colonne arrid du jeu « arrets ») ou identifiant
+//   SIRI complet. Ici la zone d'arrêt Vélizy 2, qui regroupe tous ses quais.
+// - line : identifiant IDFM de la ligne (id_line du « référentiel des lignes »),
+//   vide = toutes les lignes.
+// - direction : texte cherché dans la destination (accents et casse ignorés),
+//   vide = toutes les directions.
 export const DEFAULT_STOP = {
-  id: '23178',
+  id: 'STIF:StopArea:SP:462927:',
   name: 'Vélizy 2',
+  line: 'C00048', // bus 6140
+  direction: 'Pont de Sèvres',
 }
 
 // Nombre de passages affichés
