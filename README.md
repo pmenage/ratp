@@ -23,6 +23,16 @@ Hardening of the published site:
 
 Note: on GitHub Pages, all project sites of one account share the same origin (`<user>.github.io`), hence the same `localStorage`. Only publish your own code there.
 
+## Icon
+
+The app has its own icon (a bus seen from the front), used as the browser tab favicon and when the site is added to the home screen:
+
+- [`public/favicon.svg`](public/favicon.svg): favicon (with `favicon-32.png` as a fallback)
+- `public/apple-touch-icon.png`: iPhone home screen
+- [`public/manifest.webmanifest`](public/manifest.webmanifest) with `icon-192.png` and `icon-512.png`: Android home screen; the app then opens full screen, without the browser bar
+
+The PNG files are generated from the SVG sources with [`icons/generate.sh`](icons/generate.sh) (macOS).
+
 ## Changing the stop
 
 - Either edit `DEFAULT_STOP` in [`src/config.ts`](src/config.ts) (stop, lines, direction),
