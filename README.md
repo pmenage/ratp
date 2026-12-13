@@ -1,39 +1,39 @@
-# Prochains bus — Vélizy
+# Next buses — Vélizy
 
-Petit site 100 % front (React + Vite) qui affiche les **3 prochains passages en temps réel** à un arrêt de bus, pensé pour le téléphone.
+A small front-end-only site (React + Vite) that shows the **next 3 real-time departures** at a bus stop, designed for a phone. The interface is in French.
 
-Configuré pour le **bus 6140 à Vélizy 2, direction Pont de Sèvres** (zone d'arrêt `462927`, ligne `C00048`).
+Configured for **bus 6140 at Vélizy 2, towards Pont de Sèvres** (stop area `462927`, line `C00048`).
 
-## Comment ça marche
+## How it works
 
-- Les horaires viennent de l'API **SIRI-Lite Stop Monitoring** de [PRIM (Île-de-France Mobilités)](https://prim.iledefrance-mobilites.fr/), appelée directement depuis le navigateur (l'API autorise le CORS).
-- Les noms et couleurs des lignes viennent du [référentiel des lignes](https://data.iledefrance-mobilites.fr/explore/dataset/referentiel-des-lignes/) en open data (sans clé).
-- Données rafraîchies toutes les 30 s quand l'appli est ouverte (pause quand l'onglet est en arrière-plan), compte à rebours mis à jour chaque seconde.
+- Departures come from the **SIRI-Lite Stop Monitoring** API of [PRIM (Île-de-France Mobilités)](https://prim.iledefrance-mobilites.fr/), called directly from the browser (the API allows CORS).
+- Line names and colors come from the [line reference dataset](https://data.iledefrance-mobilites.fr/explore/dataset/referentiel-des-lignes/) on IDFM open data (no key).
+- Data is refreshed every 30 s while the app is open (paused when the tab is in the background); the countdown updates every second.
 
-### Et la clé API ?
+### What about the API key?
 
-Elle **n'est pas dans le code**. Au premier lancement, l'appli demande la clé et la garde dans le `localStorage` du téléphone. Le site peut donc être public sur GitHub Pages sans exposer la clé.
+It is **not in the code**. On first launch, the app asks for the key and stores it in the phone's `localStorage`. The site can therefore be public on GitHub Pages without exposing the key.
 
-Clé gratuite à créer sur PRIM : *Mon compte → Mon jeton API*.
+Get a free key on PRIM: *My account → My API token*.
 
-## Changer d'arrêt
+## Changing the stop
 
-- Soit modifier `DEFAULT_STOP` dans [`src/config.ts`](src/config.ts) (arrêt, ligne, direction),
-- soit ouvrir le site avec des paramètres : `?stop=2159&name=Mairie%20de%20Vélizy&line=C00051&dir=Clamart` (`line` et `dir` sont facultatifs).
+- Either edit `DEFAULT_STOP` in [`src/config.ts`](src/config.ts) (stop, line, direction),
+- or open the site with query parameters: `?stop=2159&name=Mairie%20de%20Vélizy&line=C00051&dir=Clamart` (`line` and `dir` are optional).
 
-L'identifiant de ligne est la colonne `id_line` du [référentiel des lignes](https://data.iledefrance-mobilites.fr/explore/dataset/referentiel-des-lignes/). La direction est cherchée dans la destination affichée, sans tenir compte des accents ni des majuscules.
+The stop id is the `arrid` column of the [stops dataset](https://data.iledefrance-mobilites.fr/explore/dataset/arrets/) (filter on `arrtown = Vélizy-Villacoublay`). A stop name often has one id per direction/platform; you can instead pass a full SIRI identifier such as a stop area, e.g. `?stop=STIF:StopArea:SP:462927:`. Stop areas are listed in the [relations dataset](https://data.iledefrance-mobilites.fr/explore/dataset/relations/) (`zdaid` column).
 
-L'identifiant est la colonne `arrid` du jeu de données [Arrêts](https://data.iledefrance-mobilites.fr/explore/dataset/arrets/) (filtrer sur `arrtown = Vélizy-Villacoublay`). Attention, un même nom d'arrêt a souvent un identifiant par sens/quai. On peut aussi passer un identifiant SIRI complet, par ex. `?stop=STIF:StopArea:SP:XXXXX:`.
+The line id is the `id_line` column of the [line reference dataset](https://data.iledefrance-mobilites.fr/explore/dataset/referentiel-des-lignes/). The direction is matched against the displayed destination, ignoring accents and case.
 
-## Développement
+## Development
 
 ```bash
 npm install
 npm run dev
 ```
 
-## Mise en ligne
+## Deployment
 
-Le workflow [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml) publie le site à chaque push sur `main`. À faire une fois : dans le dépôt GitHub, *Settings → Pages → Source : GitHub Actions*.
+The [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml) workflow publishes the site on every push to `main`. One-time setup: in the GitHub repository, *Settings → Pages → Source: GitHub Actions*.
 
-Astuce : sur le téléphone, « Ajouter à l'écran d'accueil » pour l'ouvrir comme une appli.
+Tip: on the phone, use "Add to Home Screen" to open it like an app.

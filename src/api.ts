@@ -1,18 +1,20 @@
-// Appels directs depuis le navigateur :
-// - PRIM (temps réel, clé API requise) : https://prim.iledefrance-mobilites.fr
-// - Open data IDFM (référentiel des lignes, sans clé) : https://data.iledefrance-mobilites.fr
-// Les deux API autorisent le CORS, donc aucun serveur n'est nécessaire.
+// Direct calls from the browser:
+// - PRIM (real-time data, API key required): https://prim.iledefrance-mobilites.fr
+// - IDFM open data (line reference data, no key): https://data.iledefrance-mobilites.fr
+// Both APIs allow CORS, so no server is needed.
+//
+// Error messages are shown to the user, hence in French.
 
 const PRIM_URL = 'https://prim.iledefrance-mobilites.fr/marketplace/stop-monitoring'
 const LINES_URL =
   'https://data.iledefrance-mobilites.fr/api/explore/v2.1/catalog/datasets/referentiel-des-lignes/records'
 
-export type Passage = {
-  lineId: string // ex. "C01200"
+export type Departure = {
+  lineId: string // e.g. "C01200"
   destination: string
   direction: string
-  time: Date // heure estimée de passage
-  aimed?: Date // heure théorique
+  time: Date // expected time at the stop
+  aimed?: Date // scheduled time
   atStop: boolean
 }
 
@@ -31,12 +33,12 @@ export class ApiError extends Error {
   }
 }
 
-/** "23178" -> "STIF:StopPoint:Q:23178:" ; un identifiant complet est gardé tel quel. */
+/** "23178" -> "STIF:StopPoint:Q:23178:"; a full SIRI identifier is kept as is. */
 export function toMonitoringRef(stop: string): string {
   return /^\d+$/.test(stop) ? `STIF:StopPoint:Q:${stop}:` : stop
 }
 
-/** Les champs SIRI-Lite sont tantôt une chaîne, tantôt {value}, tantôt [{value}]. */
+/** SIRI-Lite fields are either a string, {value} or [{value}]. */
 function text(x: unknown): string {
   if (x == null) return ''
   if (typeof x === 'string') return x
@@ -52,7 +54,7 @@ function date(x: unknown): Date | undefined {
   return isNaN(d.getTime()) ? undefined : d
 }
 
-/** Minuscules sans accents, pour comparer des noms d'arrêts. */
+/** Lowercase without accents, to compare stop names. */
 export function normalize(s: string): string {
   return s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
 }
@@ -66,7 +68,7 @@ function lineCode(ref: string): string {
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Json = any
 
-export async function fetchPassages(stop: string, apiKey: string): Promise<Passage[]> {
+export async function fetchDepartures(stop: string, apiKey: string): Promise<Departure[]> {
   const url = `${PRIM_URL}?MonitoringRef=${encodeURIComponent(toMonitoringRef(stop))}`
   const res = await fetch(url, { headers: { apikey: apiKey, Accept: 'application/json' } })
 
@@ -78,7 +80,7 @@ export async function fetchPassages(stop: string, apiKey: string): Promise<Passa
   const deliveries: Json[] = data?.Siri?.ServiceDelivery?.StopMonitoringDelivery ?? []
   const visits: Json[] = deliveries.flatMap((d) => d?.MonitoredStopVisit ?? [])
 
-  const passages: Passage[] = []
+  const departures: Departure[] = []
   for (const v of visits) {
     const j = v?.MonitoredVehicleJourney ?? {}
     const call = j.MonitoredCall ?? {}
@@ -88,7 +90,7 @@ export async function fetchPassages(stop: string, apiKey: string): Promise<Passa
       date(call.AimedDepartureTime) ??
       date(call.AimedArrivalTime)
     if (!time) continue
-    passages.push({
+    departures.push({
       lineId: lineCode(text(j.LineRef)),
       destination:
         text(call.DestinationDisplay) || text(j.DestinationName) || text(j.DirectionName) || '—',
@@ -99,10 +101,10 @@ export async function fetchPassages(stop: string, apiKey: string): Promise<Passa
     })
   }
 
-  return passages.sort((a, b) => a.time.getTime() - b.time.getTime())
+  return departures.sort((a, b) => a.time.getTime() - b.time.getTime())
 }
 
-/** Nom court + couleurs des lignes, depuis le référentiel open data (sans clé). */
+/** Short name and colors of each line, from the open data reference (no key). */
 export async function fetchLines(ids: string[]): Promise<Record<string, LineInfo>> {
   if (ids.length === 0) return {}
   const where = `id_line in (${ids.map((id) => `"${id}"`).join(',')})`

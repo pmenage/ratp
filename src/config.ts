@@ -1,12 +1,11 @@
-// Arrêt affiché, modifiable ici ou via l'URL :
-//   ?stop=<id>&name=<nom>&line=<id ligne>&dir=<direction>
+// Stop shown by the app. Change it here or through the URL:
+//   ?stop=<id>&name=<name>&line=<line id>&dir=<direction>
 //
-// - stop : identifiant d'arrêt (colonne arrid du jeu « arrets ») ou identifiant
-//   SIRI complet. Ici la zone d'arrêt Vélizy 2, qui regroupe tous ses quais.
-// - line : identifiant IDFM de la ligne (id_line du « référentiel des lignes »),
-//   vide = toutes les lignes.
-// - direction : texte cherché dans la destination (accents et casse ignorés),
-//   vide = toutes les directions.
+// - id: stop id (`arrid` column of the IDFM "arrets" dataset) or a full SIRI
+//   identifier. Here the Vélizy 2 stop area, which groups all its platforms.
+// - line: IDFM line id (`id_line` in "referentiel-des-lignes"); empty = all lines.
+// - direction: text searched in the destination (accents and case ignored);
+//   empty = all directions.
 export const DEFAULT_STOP = {
   id: 'STIF:StopArea:SP:462927:',
   name: 'Vélizy 2',
@@ -14,8 +13,8 @@ export const DEFAULT_STOP = {
   direction: 'Pont de Sèvres',
 }
 
-// Nombre de passages affichés
-export const NB_PASSAGES = 3
+// Number of departures shown
+export const DEPARTURE_COUNT = 3
 
-// Fréquence de rafraîchissement des données (ms)
+// Data refresh interval (ms)
 export const REFRESH_MS = 30_000

@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { ApiError, fetchLines, fetchPassages, normalize, type LineInfo, type Passage } from './api'
-import { DEFAULT_STOP, NB_PASSAGES, REFRESH_MS } from './config'
+import { ApiError, fetchLines, fetchDepartures, normalize, type LineInfo, type Departure } from './api'
+import { DEFAULT_STOP, DEPARTURE_COUNT, REFRESH_MS } from './config'
 
 const KEY_STORAGE = 'prim-api-key'
+
+// User-facing text is in French; code and comments are in English.
 
 const params = new URLSearchParams(window.location.search)
 const STOP_ID = params.get('stop') ?? DEFAULT_STOP.id
@@ -11,8 +13,8 @@ const STOP_NAME = params.get('name') ?? (custom ? `Arrêt ${STOP_ID}` : DEFAULT_
 const LINE = params.get('line') ?? (custom ? '' : DEFAULT_STOP.line)
 const DIRECTION = params.get('dir') ?? (custom ? '' : DEFAULT_STOP.direction)
 
-/** Garde la ligne et la direction voulues (si configurées). */
-function matches(p: Passage): boolean {
+/** Keeps only the configured line and direction, if any. */
+function matches(p: Departure): boolean {
   if (LINE && p.lineId !== LINE) return false
   if (DIRECTION) {
     const dir = normalize(DIRECTION)
@@ -23,7 +25,7 @@ function matches(p: Passage): boolean {
 
 const hhmm = (d: Date) => d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })
 
-function countdown(p: Passage, now: number): string {
+function countdown(p: Departure, now: number): string {
   if (p.atStop) return "À l'arrêt"
   const min = Math.floor((p.time.getTime() - now) / 60_000)
   if (min < 1) return 'Imminent'
@@ -33,7 +35,7 @@ function countdown(p: Passage, now: number): string {
 
 export default function App() {
   const [apiKey, setApiKey] = useState(() => localStorage.getItem(KEY_STORAGE) ?? '')
-  const [passages, setPassages] = useState<Passage[] | null>(null)
+  const [departures, setDepartures] = useState<Departure[] | null>(null)
   const [lines, setLines] = useState<Record<string, LineInfo>>({})
   const [error, setError] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
@@ -44,8 +46,8 @@ export default function App() {
     if (!apiKey) return
     setLoading(true)
     try {
-      const list = await fetchPassages(STOP_ID, apiKey)
-      setPassages(list)
+      const list = await fetchDepartures(STOP_ID, apiKey)
+      setDepartures(list)
       setError(null)
       setUpdatedAt(new Date())
     } catch (e) {
@@ -59,7 +61,7 @@ export default function App() {
     }
   }, [apiKey])
 
-  // Rafraîchit les données toutes les REFRESH_MS, seulement quand l'appli est visible
+  // Refresh data every REFRESH_MS, only while the app is visible
   useEffect(() => {
     if (!apiKey) return
     load()
@@ -78,25 +80,25 @@ export default function App() {
     }
   }, [apiKey, load])
 
-  // Compte à rebours recalculé chaque seconde, sans rappeler l'API
+  // Recompute the countdown every second, without calling the API
   useEffect(() => {
     const t = window.setInterval(() => setNow(Date.now()), 1000)
     return () => window.clearInterval(t)
   }, [])
 
   const next = useMemo(
-    () => (passages ?? []).filter((p) => matches(p) && p.time.getTime() > now - 30_000).slice(0, NB_PASSAGES),
-    [passages, now],
+    () => (departures ?? []).filter((p) => matches(p) && p.time.getTime() > now - 30_000).slice(0, DEPARTURE_COUNT),
+    [departures, now],
   )
 
-  // Noms et couleurs des lignes (chargés une fois par ligne)
+  // Line names and colors (fetched once per line)
   useEffect(() => {
-    const missing = [...new Set([...(LINE ? [LINE] : []), ...(passages ?? []).map((p) => p.lineId)])].filter((id) => !lines[id])
+    const missing = [...new Set([...(LINE ? [LINE] : []), ...(departures ?? []).map((p) => p.lineId)])].filter((id) => !lines[id])
     if (missing.length === 0) return
     fetchLines(missing)
       .then((info) => setLines((prev) => ({ ...prev, ...info })))
       .catch(() => {})
-  }, [passages, lines])
+  }, [departures, lines])
 
   if (!apiKey) return <KeyForm onSave={setApiKey} />
 
@@ -116,13 +118,13 @@ export default function App() {
 
       {error && <p className="error">{error}</p>}
 
-      {passages === null && !error && <p className="muted">Chargement…</p>}
+      {departures === null && !error && <p className="muted">Chargement…</p>}
 
-      {passages !== null && next.length === 0 && (
+      {departures !== null && next.length === 0 && (
         <p className="muted">Aucun passage prévu pour le moment.</p>
       )}
 
-      <ul className="passages">
+      <ul className="departures">
         {next.map((p, i) => {
           const line = lines[p.lineId]
           const delay = p.aimed ? Math.round((p.time.getTime() - p.aimed.getTime()) / 60_000) : 0
@@ -160,7 +162,7 @@ export default function App() {
             if (confirm('Effacer la clé API enregistrée sur cet appareil ?')) {
               localStorage.removeItem(KEY_STORAGE)
               setApiKey('')
-              setPassages(null)
+              setDepartures(null)
             }
           }}
         >
