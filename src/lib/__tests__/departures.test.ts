@@ -107,6 +107,6 @@ describe('lineIdsToLoad', () => {
       makeDeparture({ lineId: 'C00046' }),
     ]
 
-    expect(lineIdsToLoad(departures, makeSettings())).toEqual(['C00048', 'C01200', 'C00046'])
+    expect(lineIdsToLoad(departures, makeSettings())).toEqual(['C00048', 'C00049', 'C00046'])
   })
 })

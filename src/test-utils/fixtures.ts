@@ -25,14 +25,14 @@ export function makeSettings(overrides: Partial<StopSettings> = {}): StopSetting
   return {
     stopId: 'STIF:StopArea:SP:462927:',
     stopName: 'Vélizy 2',
-    lines: ['C00048', 'C01200'],
+    lines: ['C00048', 'C00049'],
     direction: 'Pont de Sèvres',
     ...overrides,
   }
 }
 
 export const LINE_6140: LineInfo = { name: '6140', color: '#ff5a00', textColor: '#ffffff' }
-export const LINE_179: LineInfo = { name: '179', color: '#00643c', textColor: '#ffffff' }
+export const LINE_6142: LineInfo = { name: '6142', color: '#00643c', textColor: '#ffffff' }
 
 type VisitOptions = {
   line?: string

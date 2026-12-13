@@ -11,7 +11,7 @@ export const DEFAULT_STOP = {
   name: 'Vélizy 2',
   lines: [
     'C00048', // bus 6140
-    'C01200', // bus 179
+    'C00049', // bus 6142 (less frequent)
   ],
   direction: 'Pont de Sèvres',
 }

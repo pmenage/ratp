@@ -4,7 +4,7 @@ import { fetchLines } from '../../api/lines'
 import { fetchDepartures } from '../../api/prim'
 import { DEFAULT_STOP } from '../../config'
 import { useDepartureBoard } from '../useDepartureBoard'
-import { LINE_179, LINE_6140, NOW, inMinutes, makeDeparture } from '../../test-utils/fixtures'
+import { LINE_6142, LINE_6140, NOW, inMinutes, makeDeparture } from '../../test-utils/fixtures'
 
 vi.mock('../../api/prim', () => ({ fetchDepartures: vi.fn() }))
 vi.mock('../../api/lines', () => ({ fetchLines: vi.fn() }))
@@ -23,17 +23,17 @@ beforeEach(() => {
   vi.mocked(fetchDepartures).mockResolvedValue([
     makeDeparture({ lineId: 'C00048', time: inMinutes(2) }),
     makeDeparture({
-      lineId: 'C01200',
+      lineId: 'C00049',
       destination: 'Robinson RER',
       direction: '',
       time: inMinutes(3),
     }),
     makeDeparture({ lineId: 'C00046', time: inMinutes(4) }),
-    makeDeparture({ lineId: 'C01200', time: inMinutes(6) }),
+    makeDeparture({ lineId: 'C00049', time: inMinutes(6) }),
     makeDeparture({ lineId: 'C00048', time: inMinutes(9) }),
     makeDeparture({ lineId: 'C00048', time: inMinutes(12) }),
   ])
-  vi.mocked(fetchLines).mockResolvedValue({ C00048: LINE_6140, C01200: LINE_179 })
+  vi.mocked(fetchLines).mockResolvedValue({ C00048: LINE_6140, C00049: LINE_6142 })
 })
 
 describe('useDepartureBoard', () => {
@@ -57,10 +57,10 @@ describe('useDepartureBoard', () => {
     expect(result.current.isFirstLoad).toBe(false)
     expect(result.current.upcoming.map((d) => [d.lineId, d.time])).toEqual([
       ['C00048', inMinutes(2)],
-      ['C01200', inMinutes(6)],
+      ['C00049', inMinutes(6)],
       ['C00048', inMinutes(9)],
     ])
-    expect(result.current.lines).toEqual({ C00048: LINE_6140, C01200: LINE_179 })
+    expect(result.current.lines).toEqual({ C00048: LINE_6140, C00049: LINE_6142 })
   })
 
   it('saves and clears the API key', async () => {

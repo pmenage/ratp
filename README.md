@@ -2,7 +2,7 @@
 
 A small front-end-only site (React + Vite) that shows the **next 3 real-time departures** at a bus stop, designed for a phone. The interface is in French.
 
-Configured for **buses 6140 and 179 at Vélizy 2, towards Pont de Sèvres** (stop area `462927`, lines `C00048` and `C01200`).
+Configured for **buses 6140 and 6142 at Vélizy 2, towards Pont de Sèvres** (stop area `462927`, lines `C00048` and `C00049`).
 
 ## How it works
 

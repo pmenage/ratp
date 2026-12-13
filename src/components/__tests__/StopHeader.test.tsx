@@ -8,8 +8,8 @@ describe('StopHeader', () => {
     render(<StopHeader settings={makeSettings()} lines={{ C00048: LINE_6140 }} />)
 
     expect(screen.getByRole('heading', { name: 'Vélizy 2' })).toBeInTheDocument()
-    // C01200 is not loaded yet: its id is shown instead of its name
-    expect(screen.getByText('Bus 6140, C01200 · vers Pont de Sèvres')).toBeInTheDocument()
+    // C00049 is not loaded yet: its id is shown instead of its name
+    expect(screen.getByText('Bus 6140, C00049 · vers Pont de Sèvres')).toBeInTheDocument()
   })
 
   it('shows only the direction without line filter', () => {
