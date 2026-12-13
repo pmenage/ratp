@@ -4,9 +4,9 @@ import { normalize } from './normalize'
 // A bus that just left stays listed for this long.
 const GRACE_MS = 30_000
 
-/** True if the departure matches the configured line and direction (if any). */
+/** True if the departure matches the configured lines and direction (if any). */
 export function matchesSettings(departure: Departure, settings: StopSettings): boolean {
-  if (settings.line && departure.lineId !== settings.line) {
+  if (settings.lines.length > 0 && !settings.lines.includes(departure.lineId)) {
     return false
   }
   if (!settings.direction) {
@@ -54,11 +54,8 @@ export function computeEta(departure: Departure, now: number): Eta {
   return { kind: 'minutes', minutes }
 }
 
-/** Line ids whose name and colors are needed: the filtered line and every line seen. */
+/** Line ids whose name and colors are needed: the filtered lines and every line seen. */
 export function lineIdsToLoad(departures: Departure[], settings: StopSettings): string[] {
-  const ids = departures.map((d) => d.lineId)
-  if (settings.line) {
-    ids.push(settings.line)
-  }
+  const ids = [...settings.lines, ...departures.map((d) => d.lineId)]
   return [...new Set(ids)]
 }

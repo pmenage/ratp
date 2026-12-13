@@ -1,14 +1,15 @@
-import type { StopSettings } from '../types'
+import type { LineInfo, StopSettings } from '../types'
 
 type Props = {
   settings: StopSettings
-  lineName?: string
+  lines: Record<string, LineInfo>
 }
 
-export function StopHeader({ settings, lineName }: Props) {
+export function StopHeader({ settings, lines }: Props) {
+  const lineNames = settings.lines.map((id) => lines[id]?.name ?? id)
   const parts: string[] = []
-  if (settings.line) {
-    parts.push(`Bus ${lineName ?? settings.line}`)
+  if (lineNames.length > 0) {
+    parts.push(`Bus ${lineNames.join(', ')}`)
   }
   if (settings.direction) {
     parts.push(`vers ${settings.direction}`)

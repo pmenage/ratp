@@ -16,7 +16,7 @@ export type LineInfo = {
 export type StopSettings = {
   stopId: string
   stopName: string
-  line: string // empty = all lines
+  lines: string[] // empty = all lines
   direction: string // empty = all directions
 }
 

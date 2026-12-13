@@ -2,7 +2,7 @@
 
 A small front-end-only site (React + Vite) that shows the **next 3 real-time departures** at a bus stop, designed for a phone. The interface is in French.
 
-Configured for **bus 6140 at Vélizy 2, towards Pont de Sèvres** (stop area `462927`, line `C00048`).
+Configured for **buses 6140 and 179 at Vélizy 2, towards Pont de Sèvres** (stop area `462927`, lines `C00048` and `C01200`).
 
 ## How it works
 
@@ -18,8 +18,8 @@ Get a free key on PRIM: *My account → My API token*.
 
 ## Changing the stop
 
-- Either edit `DEFAULT_STOP` in [`src/config.ts`](src/config.ts) (stop, line, direction),
-- or open the site with query parameters: `?stop=2159&name=Mairie%20de%20Vélizy&line=C00051&dir=Clamart` (`line` and `dir` are optional).
+- Either edit `DEFAULT_STOP` in [`src/config.ts`](src/config.ts) (stop, lines, direction),
+- or open the site with query parameters: `?stop=2159&name=Mairie%20de%20Vélizy&lines=C00051,C00043&dir=Clamart` (`lines`, comma-separated, and `dir` are optional).
 
 The stop id is the `arrid` column of the [stops dataset](https://data.iledefrance-mobilites.fr/explore/dataset/arrets/) (filter on `arrtown = Vélizy-Villacoublay`). A stop name often has one id per direction/platform; you can instead pass a full SIRI identifier such as a stop area, e.g. `?stop=STIF:StopArea:SP:462927:`. Stop areas are listed in the [relations dataset](https://data.iledefrance-mobilites.fr/explore/dataset/relations/) (`zdaid` column).
 

@@ -1,15 +1,18 @@
 // Stop shown by the app. Change it here or through the URL:
-//   ?stop=<id>&name=<name>&line=<line id>&dir=<direction>
+//   ?stop=<id>&name=<name>&lines=<line id>,<line id>&dir=<direction>
 //
 // - id: stop id (`arrid` column of the IDFM "arrets" dataset) or a full SIRI
 //   identifier. Here the Vélizy 2 stop area, which groups all its platforms.
-// - line: IDFM line id (`id_line` in "referentiel-des-lignes"); empty = all lines.
+// - lines: IDFM line ids (`id_line` in "referentiel-des-lignes"); empty = all lines.
 // - direction: text searched in the destination (accents and case ignored);
 //   empty = all directions.
 export const DEFAULT_STOP = {
   id: 'STIF:StopArea:SP:462927:',
   name: 'Vélizy 2',
-  line: 'C00048', // bus 6140
+  lines: [
+    'C00048', // bus 6140
+    'C01200', // bus 179
+  ],
   direction: 'Pont de Sèvres',
 }
 

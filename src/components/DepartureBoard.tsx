@@ -22,7 +22,7 @@ export function DepartureBoard(props: Props) {
 
   return (
     <main>
-      <StopHeader settings={settings} lineName={lines[settings.line]?.name} />
+      <StopHeader settings={settings} lines={lines} />
       {error && <ErrorBanner kind={error} />}
       {isFirstLoad && !error && <p className="muted">Chargement…</p>}
       {!isFirstLoad && departures.length === 0 && (
