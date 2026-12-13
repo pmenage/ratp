@@ -1,0 +1,32 @@
+import { render, screen } from '@testing-library/react'
+import { describe, expect, it } from 'vitest'
+import { DepartureList } from '../../components/DepartureList'
+import { LINE_179, LINE_6140, NOW, inMinutes, makeDeparture } from '../fixtures'
+
+describe('DepartureList', () => {
+  it('renders one row per departure, in order', () => {
+    const departures = [
+      makeDeparture({ lineId: 'C01200', time: inMinutes(2) }),
+      makeDeparture({ lineId: 'C00048', time: inMinutes(9) }),
+    ]
+
+    render(
+      <DepartureList
+        departures={departures}
+        lines={{ C00048: LINE_6140, C01200: LINE_179 }}
+        now={NOW}
+      />,
+    )
+
+    const rows = screen.getAllByRole('listitem')
+    expect(rows).toHaveLength(2)
+    expect(rows[0]).toHaveTextContent('179')
+    expect(rows[1]).toHaveTextContent('6140')
+  })
+
+  it('renders an empty list', () => {
+    render(<DepartureList departures={[]} lines={{}} now={NOW} />)
+
+    expect(screen.queryAllByRole('listitem')).toHaveLength(0)
+  })
+})
