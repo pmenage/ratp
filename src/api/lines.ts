@@ -1,0 +1,48 @@
+// Line names and colors from the IDFM open data line reference (no key needed).
+
+import type { LineInfo } from '../types'
+
+const LINES_URL =
+  'https://data.iledefrance-mobilites.fr/api/explore/v2.1/catalog/datasets/referentiel-des-lignes/records'
+
+const DEFAULT_COLOR = '#0b1f3a'
+const DEFAULT_TEXT_COLOR = '#fff'
+
+type LineRecord = {
+  id_line: string
+  shortname_line: string
+  colourweb_hexa: string | null
+  textcolourweb_hexa: string | null
+}
+
+function toHex(value: string | null, fallback: string): string {
+  if (!value) {
+    return fallback
+  }
+  return `#${value}`
+}
+
+export async function fetchLines(ids: string[]): Promise<Record<string, LineInfo>> {
+  if (ids.length === 0) {
+    return {}
+  }
+  const where = `id_line in (${ids.map((id) => `"${id}"`).join(',')})`
+  const select = 'id_line,shortname_line,colourweb_hexa,textcolourweb_hexa'
+  const url = `${LINES_URL}?select=${select}&limit=100&where=${encodeURIComponent(where)}`
+
+  const res = await fetch(url)
+  if (!res.ok) {
+    return {}
+  }
+  const data: { results?: LineRecord[] } = await res.json()
+
+  const lines: Record<string, LineInfo> = {}
+  for (const record of data.results ?? []) {
+    lines[record.id_line] = {
+      name: record.shortname_line,
+      color: toHex(record.colourweb_hexa, DEFAULT_COLOR),
+      textColor: toHex(record.textcolourweb_hexa, DEFAULT_TEXT_COLOR),
+    }
+  }
+  return lines
+}

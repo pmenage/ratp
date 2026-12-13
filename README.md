@@ -25,6 +25,17 @@ The stop id is the `arrid` column of the [stops dataset](https://data.iledefranc
 
 The line id is the `id_line` column of the [line reference dataset](https://data.iledefrance-mobilites.fr/explore/dataset/referentiel-des-lignes/). The direction is matched against the displayed destination, ignoring accents and case.
 
+## Project structure
+
+Logic and display are kept apart:
+
+- `src/api/` — HTTP calls (PRIM real-time API, IDFM open data) and SIRI parsing
+- `src/lib/` — pure functions: settings from the URL, filtering, ETA and delay computation, formatting
+- `src/hooks/` — React state and effects (API key, polling, line info, clock); `useDepartureBoard` composes them
+- `src/components/` — presentational components, one per file; all user-facing (French) text lives here
+
+Conventions: no default exports (except `vite.config.ts`, which Vite requires), no single-line `if (...) return`, one component per file.
+
 ## Development
 
 ```bash
