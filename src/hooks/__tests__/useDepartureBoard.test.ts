@@ -22,7 +22,12 @@ beforeEach(() => {
   vi.mocked(fetchLines).mockReset()
   vi.mocked(fetchDepartures).mockResolvedValue([
     makeDeparture({ lineId: 'C00048', time: inMinutes(2) }),
-    makeDeparture({ lineId: 'C01200', destination: 'Robinson RER', direction: '', time: inMinutes(3) }),
+    makeDeparture({
+      lineId: 'C01200',
+      destination: 'Robinson RER',
+      direction: '',
+      time: inMinutes(3),
+    }),
     makeDeparture({ lineId: 'C00046', time: inMinutes(4) }),
     makeDeparture({ lineId: 'C01200', time: inMinutes(6) }),
     makeDeparture({ lineId: 'C00048', time: inMinutes(9) }),

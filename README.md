@@ -14,9 +14,10 @@ Configured for **buses 6140 and 179 at Vélizy 2, towards Pont de Sèvres** (sto
 
 It is **not in the code**. On first launch, the app asks for the key and stores it in the phone's `localStorage`. The site can therefore be public on GitHub Pages without exposing the key.
 
-Get a free key on PRIM: *My account → My API token*.
+Get a free key on PRIM: _My account → My API token_.
 
 Hardening of the published site:
+
 - a Content Security Policy (added at build time in [`vite.config.ts`](vite.config.ts)) only allows scripts from the site itself and network calls to the two IDFM APIs, so an injected script could not send the key elsewhere;
 - `no-referrer` policy, and the key is sent in a header, never in a URL.
 
@@ -40,7 +41,7 @@ Logic and display are kept apart:
 - `src/hooks/` — React state and effects (API key, polling, line info, clock); `useDepartureBoard` composes them
 - `src/components/` — presentational components, one per file; all user-facing (French) text lives here
 
-Conventions: no default exports (except `vite.config.ts`, which Vite requires), no single-line `if (...) return`, one component per file.
+Conventions: no default exports (except `vite.config.ts`, which Vite requires), no single-line `if (...) return`, one component per file. They are checked by the linter (see below).
 
 ## Development
 
@@ -67,14 +68,25 @@ npm run test:watch     # re-run on change
 npm run test:coverage  # with a coverage report
 ```
 
+## Code quality
+
+- [oxlint](https://oxc.rs/docs/guide/usage/linter.html) ([`.oxlintrc.json`](.oxlintrc.json)) enforces the project conventions: no default exports (except `vite.config.ts`), braces on every `if`, one component per file, React hooks rules, no `any`. ESLint is not used because `typescript-eslint` does not support TypeScript 7 yet.
+- [Prettier](https://prettier.io/) ([`.prettierrc.json`](.prettierrc.json)) formats the code: no semicolons, single quotes, 100 columns.
+
+```bash
+npm run lint           # check the conventions
+npm run format         # format every file
+npm run format:check   # check formatting without changing files
+```
+
 ## Continuous integration
 
-[`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs the tests and the build on every pull request. The deployment workflow also runs the tests, so a failing test never gets published.
+[`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs the linter, the format check, the tests and the build on every pull request. The deployment workflow also runs the tests, so a failing test never gets published.
 
 [Dependabot](.github/dependabot.yml) opens weekly pull requests to update npm packages and GitHub Actions; CI checks them like any other PR.
 
 ## Deployment
 
-The [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml) workflow publishes the site on every push to `main`. One-time setup: in the GitHub repository, *Settings → Pages → Source: GitHub Actions*.
+The [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml) workflow publishes the site on every push to `main`. One-time setup: in the GitHub repository, _Settings → Pages → Source: GitHub Actions_.
 
 Tip: on the phone, use "Add to Home Screen" to open it like an app.

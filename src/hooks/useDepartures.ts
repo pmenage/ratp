@@ -4,8 +4,17 @@ import { fetchDepartures } from '../api/prim'
 import type { ApiErrorKind, Departure } from '../types'
 
 type Session = {
+  id: string
   controller: AbortController
   inFlight: boolean
+}
+
+/** Last result, tagged with the session (stop + key) it belongs to. */
+type Snapshot = {
+  sessionId: string
+  departures: Departure[] | null
+  error: ApiErrorKind | null
+  updatedAt: Date | null
 }
 
 /**
@@ -13,14 +22,13 @@ type Session = {
  * visible, and right away when it becomes visible again.
  *
  * Each stop/key pair is a session: changing either cancels the request in
- * flight, so a late answer for the old key is never shown. Within a session,
- * a refresh is skipped while the previous one is still running.
+ * flight, and results from another session are never returned. Within a
+ * session, a refresh is skipped while the previous one is still running.
  */
 export function useDepartures(stopId: string, apiKey: string, refreshMs: number) {
-  const [departures, setDepartures] = useState<Departure[] | null>(null)
-  const [error, setError] = useState<ApiErrorKind | null>(null)
-  const [loading, setLoading] = useState(false)
-  const [updatedAt, setUpdatedAt] = useState<Date | null>(null)
+  const sessionId = apiKey ? `${stopId}|${apiKey}` : ''
+  const [snapshot, setSnapshot] = useState<Snapshot | null>(null)
+  const [loadingSessionId, setLoadingSessionId] = useState<string | null>(null)
   const session = useRef<Session | null>(null)
 
   const refresh = useCallback(async () => {
@@ -29,36 +37,36 @@ export function useDepartures(stopId: string, apiKey: string, refreshMs: number)
       return
     }
     current.inFlight = true
-    setLoading(true)
+    setLoadingSessionId(current.id)
     try {
-      const result = await fetchDepartures(stopId, apiKey, current.controller.signal)
+      const departures = await fetchDepartures(stopId, apiKey, current.controller.signal)
       if (current.controller.signal.aborted) {
         return
       }
-      setDepartures(result)
-      setError(null)
-      setUpdatedAt(new Date())
+      setSnapshot({ sessionId: current.id, departures, error: null, updatedAt: new Date() })
     } catch (e) {
       if (current.controller.signal.aborted) {
         return
       }
-      setError(e instanceof ApiError ? e.kind : 'network')
+      const error = e instanceof ApiError ? e.kind : 'network'
+      // Keep the last departures of this session on screen, with the error
+      setSnapshot((previous) => ({
+        sessionId: current.id,
+        departures: previous?.sessionId === current.id ? previous.departures : null,
+        error,
+        updatedAt: previous?.sessionId === current.id ? previous.updatedAt : null,
+      }))
     } finally {
       current.inFlight = false
-      if (session.current === current) {
-        setLoading(false)
-      }
+      setLoadingSessionId((loading) => (loading === current.id ? null : loading))
     }
   }, [stopId, apiKey])
 
   useEffect(() => {
-    if (!apiKey) {
-      setDepartures(null)
-      setError(null)
-      setLoading(false)
+    if (!sessionId) {
       return
     }
-    const current: Session = { controller: new AbortController(), inFlight: false }
+    const current: Session = { id: sessionId, controller: new AbortController(), inFlight: false }
     session.current = current
 
     refresh()
@@ -79,7 +87,15 @@ export function useDepartures(stopId: string, apiKey: string, refreshMs: number)
       window.clearInterval(timer)
       document.removeEventListener('visibilitychange', onVisibilityChange)
     }
-  }, [apiKey, refresh, refreshMs])
+  }, [sessionId, refresh, refreshMs])
 
-  return { departures, error, loading, updatedAt, refresh }
+  const own = sessionId !== '' && snapshot?.sessionId === sessionId ? snapshot : null
+
+  return {
+    departures: own?.departures ?? null,
+    error: own?.error ?? null,
+    loading: sessionId !== '' && loadingSessionId === sessionId,
+    updatedAt: own?.updatedAt ?? null,
+    refresh,
+  }
 }
