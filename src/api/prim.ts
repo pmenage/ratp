@@ -7,6 +7,9 @@ import { readDate, readLineCode, readText, toMonitoringRef } from './siri'
 
 const PRIM_URL = 'https://prim.iledefrance-mobilites.fr/marketplace/stop-monitoring'
 
+// Give up on a request after this long, so a stalled network never blocks refreshes.
+const TIMEOUT_MS = 10_000
+
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Json = any
 
@@ -37,7 +40,10 @@ function toDeparture(visit: Json): Departure | undefined {
 
 async function request(url: string, apiKey: string): Promise<Response> {
   try {
-    return await fetch(url, { headers: { apikey: apiKey, Accept: 'application/json' } })
+    return await fetch(url, {
+      headers: { apikey: apiKey, Accept: 'application/json' },
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+    })
   } catch {
     throw new ApiError('network')
   }

@@ -16,6 +16,12 @@ It is **not in the code**. On first launch, the app asks for the key and stores 
 
 Get a free key on PRIM: *My account → My API token*.
 
+Hardening of the published site:
+- a Content Security Policy (added at build time in [`vite.config.ts`](vite.config.ts)) only allows scripts from the site itself and network calls to the two IDFM APIs, so an injected script could not send the key elsewhere;
+- `no-referrer` policy, and the key is sent in a header, never in a URL.
+
+Note: on GitHub Pages, all project sites of one account share the same origin (`<user>.github.io`), hence the same `localStorage`. Only publish your own code there.
+
 ## Changing the stop
 
 - Either edit `DEFAULT_STOP` in [`src/config.ts`](src/config.ts) (stop, lines, direction),
