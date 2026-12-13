@@ -71,6 +71,8 @@ npm run test:coverage  # with a coverage report
 
 [`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs the tests and the build on every pull request. The deployment workflow also runs the tests, so a failing test never gets published.
 
+[Dependabot](.github/dependabot.yml) opens weekly pull requests to update npm packages and GitHub Actions; CI checks them like any other PR.
+
 ## Deployment
 
 The [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml) workflow publishes the site on every push to `main`. One-time setup: in the GitHub repository, *Settings → Pages → Source: GitHub Actions*.

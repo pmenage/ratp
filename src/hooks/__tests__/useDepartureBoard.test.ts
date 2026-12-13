@@ -47,7 +47,7 @@ describe('useDepartureBoard', () => {
     const { result } = renderHook(() => useDepartureBoard())
     await flush()
 
-    expect(fetchDepartures).toHaveBeenCalledWith(DEFAULT_STOP.id, 'key')
+    expect(fetchDepartures).toHaveBeenCalledWith(DEFAULT_STOP.id, 'key', expect.any(AbortSignal))
     expect(result.current.settings.stopName).toBe(DEFAULT_STOP.name)
     expect(result.current.isFirstLoad).toBe(false)
     expect(result.current.upcoming.map((d) => [d.lineId, d.time])).toEqual([

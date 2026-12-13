@@ -5,18 +5,19 @@ on:
     branches: [main]
   workflow_dispatch:
 
+# Least privilege: read-only by default, Pages rights only for the deploy job
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
+# Queue deployments instead of cancelling one halfway through
 concurrency:
   group: pages
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
         with:
@@ -35,6 +36,10 @@ jobs:
   deploy:
     needs: build
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}

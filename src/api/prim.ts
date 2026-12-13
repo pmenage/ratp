@@ -3,18 +3,22 @@
 
 import type { Departure } from '../types'
 import { ApiError } from './ApiError'
-import { readDate, readLineCode, readText, toMonitoringRef } from './siri'
+import {
+  readDate,
+  readLineCode,
+  readText,
+  toMonitoringRef,
+  type SiriStopMonitoringResponse,
+  type SiriStopVisit,
+} from './siri'
 
 const PRIM_URL = 'https://prim.iledefrance-mobilites.fr/marketplace/stop-monitoring'
 
 // Give up on a request after this long, so a stalled network never blocks refreshes.
 const TIMEOUT_MS = 10_000
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-type Json = any
-
-function toDeparture(visit: Json): Departure | undefined {
-  const journey = visit?.MonitoredVehicleJourney ?? {}
+function toDeparture(visit: SiriStopVisit): Departure | undefined {
+  const journey = visit.MonitoredVehicleJourney ?? {}
   const call = journey.MonitoredCall ?? {}
   const time =
     readDate(call.ExpectedDepartureTime) ??
@@ -38,21 +42,33 @@ function toDeparture(visit: Json): Departure | undefined {
   }
 }
 
-async function request(url: string, apiKey: string): Promise<Response> {
+async function request(url: string, apiKey: string, signal?: AbortSignal): Promise<Response> {
+  const timeout = AbortSignal.timeout(TIMEOUT_MS)
   try {
     return await fetch(url, {
       headers: { apikey: apiKey, Accept: 'application/json' },
-      signal: AbortSignal.timeout(TIMEOUT_MS),
+      signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
     })
-  } catch {
+  } catch (error) {
+    // Cancelled by the caller: not a network problem, let the caller ignore it
+    if (signal?.aborted) {
+      throw error
+    }
     throw new ApiError('network')
   }
 }
 
-/** All departures at the stop, sorted by time. */
-export async function fetchDepartures(stop: string, apiKey: string): Promise<Departure[]> {
+/**
+ * All departures at the stop, sorted by time.
+ * `signal` lets the caller cancel the request (e.g. when the key changes).
+ */
+export async function fetchDepartures(
+  stop: string,
+  apiKey: string,
+  signal?: AbortSignal,
+): Promise<Departure[]> {
   const url = `${PRIM_URL}?MonitoringRef=${encodeURIComponent(toMonitoringRef(stop))}`
-  const res = await request(url, apiKey)
+  const res = await request(url, apiKey, signal)
 
   if (res.status === 401 || res.status === 403) {
     throw new ApiError('unauthorized', res.status)
@@ -64,12 +80,12 @@ export async function fetchDepartures(stop: string, apiKey: string): Promise<Dep
     throw new ApiError('http', res.status)
   }
 
-  const data: Json = await res.json()
-  const deliveries: Json[] = data?.Siri?.ServiceDelivery?.StopMonitoringDelivery ?? []
-  const visits: Json[] = deliveries.flatMap((d) => d?.MonitoredStopVisit ?? [])
+  const data: SiriStopMonitoringResponse = await res.json()
+  const deliveries = data.Siri?.ServiceDelivery?.StopMonitoringDelivery ?? []
+  const visits = deliveries.flatMap((delivery) => delivery.MonitoredStopVisit ?? [])
 
   return visits
     .map(toDeparture)
-    .filter((d): d is Departure => d !== undefined)
+    .filter((departure): departure is Departure => departure !== undefined)
     .sort((a, b) => a.time.getTime() - b.time.getTime())
 }

@@ -25,6 +25,20 @@ describe('fetchLines', () => {
     expect(init.headers).toBeUndefined()
   })
 
+  it('only puts plain ids in the query', async () => {
+    fetchMock.mockResolvedValue(jsonResponse({ results: [] }))
+
+    await fetchLines(['C00048', 'C1") or ("x', ''])
+
+    const [url] = fetchMock.mock.calls[0]
+    expect(decodeURIComponent(url)).toContain('id_line in ("C00048")')
+  })
+
+  it('does not call the API when no id is valid', async () => {
+    expect(await fetchLines(['"bad"'])).toEqual({})
+    expect(fetchMock).not.toHaveBeenCalled()
+  })
+
   it('maps records to names and colors, with fallbacks', async () => {
     fetchMock.mockResolvedValue(
       jsonResponse({

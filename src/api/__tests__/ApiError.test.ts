@@ -6,6 +6,7 @@ describe('ApiError', () => {
     const error = new ApiError('quota', 429)
 
     expect(error).toBeInstanceOf(Error)
+    expect(error.name).toBe('ApiError')
     expect(error.kind).toBe('quota')
     expect(error.status).toBe(429)
     expect(error.message).toBe('PRIM API error: quota (429)')
