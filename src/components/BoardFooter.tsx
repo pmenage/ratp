@@ -22,7 +22,7 @@ export function BoardFooter({ loading, updatedAt, onRefresh, onClearKey }: Props
       <p className="muted small">
         {updatedAt && `Mis à jour à ${formatClockWithSeconds(updatedAt)}`}
       </p>
-      <button className="link" onClick={handleClearKey}>
+      <button className="secondary" onClick={handleClearKey}>
         Changer de clé API
       </button>
     </footer>

@@ -130,14 +130,16 @@ footer {
   margin-top: 24px;
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: stretch;
   gap: 8px;
+  text-align: center;
 }
 
 button {
   font: inherit;
   border: none;
   border-radius: 10px;
+  min-height: 48px; /* comfortable touch target */
   padding: 12px 20px;
   background: var(--accent);
   color: var(--bg);
@@ -149,13 +151,12 @@ button:disabled {
   opacity: 0.6;
 }
 
-button.link {
-  background: none;
-  color: var(--muted);
-  font-weight: 400;
-  font-size: 0.85rem;
-  text-decoration: underline;
-  padding: 4px;
+button.secondary {
+  margin-top: 16px;
+  background: transparent;
+  border: 1px solid var(--muted);
+  color: var(--text);
+  font-weight: 500;
 }
 
 form {
