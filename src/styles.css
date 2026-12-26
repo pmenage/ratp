@@ -78,6 +78,7 @@ a {
   margin: 0;
   padding: 0;
   display: grid;
+  grid-template-columns: minmax(0, 1fr); /* long names are cut, never widen the page */
   gap: 12px;
 }
 
@@ -158,7 +159,49 @@ button:disabled {
 
 footer > button.secondary,
 .confirm {
-  margin-top: 16px;
+  margin-top: 8px;
+}
+
+button.back {
+  min-height: 44px;
+  margin-bottom: 8px;
+  padding: 8px 0;
+  background: transparent;
+  color: var(--accent);
+}
+
+.trips {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr); /* long names are cut, never widen the page */
+  gap: 12px;
+}
+
+.trips button {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px;
+  border-radius: 14px;
+  background: var(--card);
+  color: var(--text);
+  font-weight: 400;
+  text-align: left;
+}
+
+.trip {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.trip .muted {
+  font-size: 0.85rem;
 }
 
 button.secondary {
@@ -196,7 +239,49 @@ form {
   margin-top: 16px;
 }
 
-input {
+fieldset {
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+legend {
+  margin-bottom: 8px;
+  padding: 0;
+  font-weight: 600;
+}
+
+.profiles {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.profiles label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 48px;
+  border: 1px solid var(--muted);
+  border-radius: 10px;
+  background: var(--card);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.profiles label:has(input:checked) {
+  border-color: var(--accent);
+}
+
+.profiles input {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+input[type='password'] {
   font: inherit;
   padding: 12px;
   border-radius: 10px;

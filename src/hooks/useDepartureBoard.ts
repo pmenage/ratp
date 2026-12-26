@@ -1,17 +1,13 @@
 import { useMemo } from 'react'
 import { DEPARTURE_COUNT, REFRESH_MS } from '../config'
 import { lineIdsToLoad, selectUpcoming } from '../lib/departures'
-import { readStopSettings } from '../lib/settings'
-import { useApiKey } from './useApiKey'
+import type { StopSettings } from '../types'
 import { useDepartures } from './useDepartures'
 import { useLineInfo } from './useLineInfo'
 import { useNow } from './useNow'
 
-const settings = readStopSettings(window.location.search)
-
-/** Everything the departure board needs: state, derived data and actions. */
-export function useDepartureBoard() {
-  const { apiKey, saveKey, clearKey } = useApiKey()
+/** Everything the departure board of a stop needs: state, derived data and actions. */
+export function useDepartureBoard(settings: StopSettings, apiKey: string) {
   const { departures, error, loading, updatedAt, refresh } = useDepartures(
     settings.stopId,
     apiKey,
@@ -22,16 +18,12 @@ export function useDepartureBoard() {
   const allDepartures = useMemo(() => departures ?? [], [departures])
   const upcoming = useMemo(
     () => selectUpcoming(allDepartures, settings, now, DEPARTURE_COUNT),
-    [allDepartures, now],
+    [allDepartures, settings, now],
   )
-  const lineIds = useMemo(() => lineIdsToLoad(allDepartures, settings), [allDepartures])
+  const lineIds = useMemo(() => lineIdsToLoad(allDepartures, settings), [allDepartures, settings])
   const lines = useLineInfo(lineIds)
 
   return {
-    settings,
-    hasApiKey: apiKey !== '',
-    saveKey,
-    clearKey,
     isFirstLoad: departures === null,
     upcoming,
     lines,

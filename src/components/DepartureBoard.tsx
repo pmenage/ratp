@@ -14,6 +14,8 @@ type Props = {
   loading: boolean
   updatedAt: Date | null
   onRefresh: () => void
+  onBack?: () => void
+  onChangeProfile?: () => void
   onClearKey: () => void
 }
 
@@ -22,6 +24,11 @@ export function DepartureBoard(props: Props) {
 
   return (
     <main>
+      {props.onBack && (
+        <button className="back" onClick={props.onBack}>
+          ← Autres arrêts
+        </button>
+      )}
       <StopHeader settings={settings} lines={lines} />
       {error && <ErrorBanner kind={error} />}
       {isFirstLoad && !error && <p className="muted">Chargement…</p>}
@@ -33,6 +40,7 @@ export function DepartureBoard(props: Props) {
         loading={loading}
         updatedAt={updatedAt}
         onRefresh={props.onRefresh}
+        onChangeProfile={props.onChangeProfile}
         onClearKey={props.onClearKey}
       />
     </main>

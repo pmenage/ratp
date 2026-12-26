@@ -3,18 +3,14 @@ import { DEFAULT_STOP } from '../../config'
 import { readStopSettings } from '../settings'
 
 describe('readStopSettings', () => {
-  it('uses the default stop without parameters', () => {
-    expect(readStopSettings('')).toEqual({
-      stopId: DEFAULT_STOP.id,
-      stopName: DEFAULT_STOP.name,
-      lines: DEFAULT_STOP.lines,
-      direction: DEFAULT_STOP.direction,
-    })
+  it('returns null without any stop parameter', () => {
+    expect(readStopSettings('')).toBeNull()
+    expect(readStopSettings('?utm_source=home')).toBeNull()
   })
 
   it('lets the URL override name, lines and direction of the default stop', () => {
     expect(readStopSettings('?name=Ici&lines=C1,%20C2&dir=Clamart')).toEqual({
-      stopId: DEFAULT_STOP.id,
+      stopId: DEFAULT_STOP.stopId,
       stopName: 'Ici',
       lines: ['C1', 'C2'],
       direction: 'Clamart',

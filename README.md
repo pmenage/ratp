@@ -1,8 +1,22 @@
 # Next buses — Vélizy
 
-A small front-end-only site (React + Vite) that shows the **next 3 real-time departures** at a bus stop, designed for a phone. The interface is in French.
+A small front-end-only site (React + Vite) that shows the **next 3 departures** at a bus stop, designed for a phone. The interface is in French.
 
-Configured for **buses 6140 and 6142 at Vélizy 2, towards Pont de Sèvres** (stop area `462927`, lines `C00048` and `C00049`).
+The home page asks who uses the app, along with the API key:
+
+- **X** goes straight to **bus 6140 at Dewoitine, towards Pont de Sèvres**;
+- **F** picks a trip each time the app is opened:
+
+| Bus                   | From                 | To                       |
+| --------------------- | -------------------- | ------------------------ |
+| SUBB North loop, free | Marcel Sembat        | Rond-Point André Malraux |
+| 52                    | Denfert Rochereau    | Porte Molitor            |
+| 52                    | Porte Molitor        | Denfert Rochereau        |
+| 123                   | Rue du Point du Jour | Jean Jaurès              |
+
+The profile is remembered on the phone and can be changed at the bottom of each page.
+
+Two things to know about the data (checked in December 2026): the 6140 does not serve Dewoitine on Saturdays, and the SUBB only publishes scheduled times, not real-time ones.
 
 ## How it works
 
@@ -35,8 +49,8 @@ The PNG files are generated from the SVG sources with [`icons/generate.sh`](icon
 
 ## Changing the stop
 
-- Either edit `DEFAULT_STOP` in [`src/config.ts`](src/config.ts) (stop, lines, direction),
-- or open the site with query parameters: `?stop=2159&name=Mairie%20de%20Vélizy&lines=C00051,C00043&dir=Clamart` (`lines`, comma-separated, and `dir` are optional).
+- Either edit `DEFAULT_STOP` (profile X) or `TRIPS` (profile F) in [`src/config.ts`](src/config.ts),
+- or open the site with query parameters: `?stop=2159&name=Mairie%20de%20Vélizy&lines=C00051,C00043&dir=Clamart` (`lines`, comma-separated, and `dir` are optional). The URL then wins over the profile.
 
 The stop id is the `arrid` column of the [stops dataset](https://data.iledefrance-mobilites.fr/explore/dataset/arrets/) (filter on `arrtown = Vélizy-Villacoublay`). A stop name often has one id per direction/platform; you can instead pass a full SIRI identifier such as a stop area, e.g. `?stop=STIF:StopArea:SP:462927:`. Stop areas are listed in the [relations dataset](https://data.iledefrance-mobilites.fr/explore/dataset/relations/) (`zdaid` column).
 
@@ -48,7 +62,7 @@ Logic and display are kept apart:
 
 - `src/api/` — HTTP calls (PRIM real-time API, IDFM open data) and SIRI parsing
 - `src/lib/` — pure functions: settings from the URL, filtering, ETA and delay computation, formatting
-- `src/hooks/` — React state and effects (API key, polling, line info, clock); `useDepartureBoard` composes them
+- `src/hooks/` — React state and effects (API key, profile, polling, line info, clock); `useDepartureBoard` composes them
 - `src/components/` — presentational components, one per file; all user-facing (French) text lives here
 
 Conventions: no default exports (except `vite.config.ts`, which Vite requires), no single-line `if (...) return`, one component per file. They are checked by the linter (see below).
@@ -66,7 +80,7 @@ Unit tests use [Vitest](https://vitest.dev/) and [Testing Library](https://testi
 
 ```
 src/lib/departures.ts        → src/lib/__tests__/departures.test.ts
-src/components/KeyForm.tsx   → src/components/__tests__/KeyForm.test.tsx
+src/components/SetupForm.tsx → src/components/__tests__/SetupForm.test.tsx
 src/config.ts                → src/__tests__/config.test.ts
 ```
 

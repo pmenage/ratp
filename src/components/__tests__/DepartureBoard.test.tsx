@@ -1,4 +1,5 @@
 import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { DepartureBoard } from '../DepartureBoard'
 import { LINE_6140, NOW, makeDeparture, makeSettings } from '../../test-utils/fixtures'
@@ -46,6 +47,16 @@ describe('DepartureBoard', () => {
 
     expect(screen.getAllByRole('listitem')).toHaveLength(1)
     expect(screen.queryByText('Aucun passage prévu pour le moment.')).toBeNull()
+  })
+
+  it('only offers to go back when there is a page to go back to', async () => {
+    const onBack = vi.fn()
+    renderBoard()
+    expect(screen.queryByRole('button', { name: /Autres arrêts/ })).toBeNull()
+
+    renderBoard({ onBack })
+    await userEvent.click(screen.getByRole('button', { name: /Autres arrêts/ }))
+    expect(onBack).toHaveBeenCalledTimes(1)
   })
 
   it('shows the stop header and the footer', () => {
