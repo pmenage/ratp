@@ -2,12 +2,20 @@ import { act, renderHook } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { fetchLines } from '../../api/lines'
 import { fetchDepartures } from '../../api/prim'
-import { DEFAULT_STOP } from '../../config'
 import { useDepartureBoard } from '../useDepartureBoard'
-import { LINE_6142, LINE_6140, NOW, inMinutes, makeDeparture } from '../../test-utils/fixtures'
+import {
+  LINE_6142,
+  LINE_6140,
+  NOW,
+  inMinutes,
+  makeDeparture,
+  makeSettings,
+} from '../../test-utils/fixtures'
 
 vi.mock('../../api/prim', () => ({ fetchDepartures: vi.fn() }))
 vi.mock('../../api/lines', () => ({ fetchLines: vi.fn() }))
+
+const settings = makeSettings()
 
 async function flush() {
   await act(async () => {
@@ -38,22 +46,18 @@ beforeEach(() => {
 
 describe('useDepartureBoard', () => {
   it('waits for an API key before loading', async () => {
-    const { result } = renderHook(() => useDepartureBoard())
+    const { result } = renderHook(() => useDepartureBoard(settings, ''))
     await flush()
 
-    expect(result.current.hasApiKey).toBe(false)
     expect(result.current.isFirstLoad).toBe(true)
     expect(fetchDepartures).not.toHaveBeenCalled()
   })
 
-  it('loads the default stop and keeps the next 3 matching departures', async () => {
-    localStorage.setItem('prim-api-key', 'key')
-
-    const { result } = renderHook(() => useDepartureBoard())
+  it('loads the stop and keeps the next 3 matching departures', async () => {
+    const { result } = renderHook(() => useDepartureBoard(settings, 'key'))
     await flush()
 
-    expect(fetchDepartures).toHaveBeenCalledWith(DEFAULT_STOP.id, 'key', expect.any(AbortSignal))
-    expect(result.current.settings.stopName).toBe(DEFAULT_STOP.name)
+    expect(fetchDepartures).toHaveBeenCalledWith(settings.stopId, 'key', expect.any(AbortSignal))
     expect(result.current.isFirstLoad).toBe(false)
     expect(result.current.upcoming.map((d) => [d.lineId, d.time])).toEqual([
       ['C00048', inMinutes(2)],
@@ -63,15 +67,17 @@ describe('useDepartureBoard', () => {
     expect(result.current.lines).toEqual({ C00048: LINE_6140, C00049: LINE_6142 })
   })
 
-  it('saves and clears the API key', async () => {
-    const { result } = renderHook(() => useDepartureBoard())
-
-    act(() => result.current.saveKey('key'))
+  it('applies the filters of the new stop when it changes', async () => {
+    const { result, rerender } = renderHook(({ stop }) => useDepartureBoard(stop, 'key'), {
+      initialProps: { stop: settings },
+    })
     await flush()
-    expect(result.current.hasApiKey).toBe(true)
-    expect(fetchDepartures).toHaveBeenCalledTimes(1)
 
-    act(() => result.current.clearKey())
-    expect(result.current.hasApiKey).toBe(false)
+    rerender({ stop: makeSettings({ stopId: '42', lines: ['C00046'] }) })
+    expect(result.current.isFirstLoad).toBe(true)
+    await flush()
+
+    expect(fetchDepartures).toHaveBeenLastCalledWith('42', 'key', expect.any(AbortSignal))
+    expect(result.current.upcoming.map((d) => d.lineId)).toEqual(['C00046'])
   })
 })

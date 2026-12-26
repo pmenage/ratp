@@ -1,26 +1,44 @@
-import { useDepartureBoard } from '../hooks/useDepartureBoard'
-import { DepartureBoard } from './DepartureBoard'
-import { KeyForm } from './KeyForm'
+import { useState } from 'react'
+import { DEFAULT_STOP } from '../config'
+import { useApiKey } from '../hooks/useApiKey'
+import { useProfile } from '../hooks/useProfile'
+import { readStopSettings } from '../lib/settings'
+import { SetupForm } from './SetupForm'
+import { StopBoard } from './StopBoard'
+import { TripPage } from './TripPage'
 
 export function App() {
-  const board = useDepartureBoard()
+  const { apiKey, saveKey, clearKey } = useApiKey()
+  const { profile, saveProfile, clearProfile } = useProfile()
+  // A stop given in the URL is shown whatever the profile
+  const [urlStop] = useState(() => readStopSettings(window.location.search))
 
-  if (!board.hasApiKey) {
-    return <KeyForm onSave={board.saveKey} />
+  if (!apiKey || (!urlStop && !profile)) {
+    return (
+      <SetupForm
+        askKey={!apiKey}
+        askProfile={!urlStop}
+        initialProfile={profile}
+        onSaveKey={saveKey}
+        onSaveProfile={saveProfile}
+      />
+    )
+  }
+
+  if (urlStop) {
+    return <StopBoard settings={urlStop} apiKey={apiKey} onClearKey={clearKey} />
+  }
+
+  if (profile === 'F') {
+    return <TripPage apiKey={apiKey} onChangeProfile={clearProfile} onClearKey={clearKey} />
   }
 
   return (
-    <DepartureBoard
-      settings={board.settings}
-      departures={board.upcoming}
-      lines={board.lines}
-      now={board.now}
-      error={board.error}
-      isFirstLoad={board.isFirstLoad}
-      loading={board.loading}
-      updatedAt={board.updatedAt}
-      onRefresh={board.refresh}
-      onClearKey={board.clearKey}
+    <StopBoard
+      settings={DEFAULT_STOP}
+      apiKey={apiKey}
+      onChangeProfile={clearProfile}
+      onClearKey={clearKey}
     />
   )
 }

@@ -12,6 +12,13 @@ describe('StopHeader', () => {
     expect(screen.getByText('Bus 6140, C00049 · vers Pont de Sèvres')).toBeInTheDocument()
   })
 
+  it('shows the arrival rather than the direction', () => {
+    const settings = makeSettings({ lines: [], arrival: 'Porte Molitor' })
+    render(<StopHeader settings={settings} lines={{}} />)
+
+    expect(screen.getByText('vers Porte Molitor')).toBeInTheDocument()
+  })
+
   it('shows only the direction without line filter', () => {
     render(<StopHeader settings={makeSettings({ lines: [] })} lines={{}} />)
 

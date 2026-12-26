@@ -1,14 +1,15 @@
 import { formatClockWithSeconds } from '../lib/time'
-import { ClearKeyButton } from './ClearKeyButton'
+import { SettingsButtons } from './SettingsButtons'
 
 type Props = {
   loading: boolean
   updatedAt: Date | null
   onRefresh: () => void
+  onChangeProfile?: () => void
   onClearKey: () => void
 }
 
-export function BoardFooter({ loading, updatedAt, onRefresh, onClearKey }: Props) {
+export function BoardFooter({ loading, updatedAt, onRefresh, onChangeProfile, onClearKey }: Props) {
   return (
     <footer>
       <button onClick={onRefresh} disabled={loading}>
@@ -17,7 +18,7 @@ export function BoardFooter({ loading, updatedAt, onRefresh, onClearKey }: Props
       <p className="muted small">
         {updatedAt && `Mis à jour à ${formatClockWithSeconds(updatedAt)}`}
       </p>
-      <ClearKeyButton onClearKey={onClearKey} />
+      <SettingsButtons onChangeProfile={onChangeProfile} onClearKey={onClearKey} />
     </footer>
   )
 }

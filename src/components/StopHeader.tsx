@@ -11,8 +11,9 @@ export function StopHeader({ settings, lines }: Props) {
   if (lineNames.length > 0) {
     parts.push(`Bus ${lineNames.join(', ')}`)
   }
-  if (settings.direction) {
-    parts.push(`vers ${settings.direction}`)
+  const towards = settings.arrival ?? settings.direction
+  if (towards) {
+    parts.push(`vers ${towards}`)
   }
 
   return (
